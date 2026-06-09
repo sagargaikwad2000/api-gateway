@@ -1,0 +1,13 @@
+routes:
+  - path: /api/v1/users
+    method: GET
+    upstreamURL: http://localhost:8080
+  - path: /api/v1/users
+    method: POST
+    upstreamURL: http://localhost:8080
+  - path: /api/v1/users
+    method: PUT
+    upstreamURL: http://localhost:8080
+  - path: /api/v1/users
+    method: DELETE
+    upstreamURL: http://localhost:8080

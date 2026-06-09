@@ -3,18 +3,18 @@ package main
 import (
 	"fmt"
 	"log"
-	"os"
 
-	"github.com/sagargaikwad2000/api-gateway/src/config"
+	"github.com/sagargaikwad2000/api-gateway/src/configuration"
 	"github.com/sagargaikwad2000/api-gateway/src/constants"
 	"github.com/sagargaikwad2000/api-gateway/src/models"
+	"github.com/sagargaikwad2000/api-gateway/src/router"
 )
 
 var cfg *models.Configuration
 
 func init() {
 	var err error
-	cfg, err = config.Load(constants.DefaultConfigFile)
+	cfg, err = configuration.Load(constants.DefaultConfigFile)
 	if err != nil {
 		log.Fatalf("load configuration: %v", err)
 	}
@@ -22,9 +22,17 @@ func init() {
 
 func main() {
 
-	fmt.Fprintf(os.Stdout, "host=%s port=%s log_level=%s\n",
-		cfg.ApplicationConfig.Host,
-		cfg.ApplicationConfig.Port,
-		cfg.LogConfig.Level,
-	)
+	routes, err := router.LoadRoutes(constants.DefaultRoutesFile)
+	if err != nil {
+		log.Fatalf("load routes: %v", err)
+	}
+
+	router := router.NewRouter()
+	for _, route := range routes.Routes {
+		router.AddRoute(route.Path, route.Method, route.UpstreamURL)
+	}
+
+	for _, route := range router.Routes {
+		fmt.Println(route.Path, route.Method, route.UpstreamURL)
+	}
 }

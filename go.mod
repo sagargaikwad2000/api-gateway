@@ -2,7 +2,10 @@ module github.com/sagargaikwad2000/api-gateway
 
 go 1.23.12
 
-require github.com/spf13/viper v1.21.0
+require (
+	github.com/spf13/viper v1.21.0
+	gopkg.in/yaml.v3 v3.0.1
+)
 
 require (
 	github.com/fsnotify/fsnotify v1.9.0 // indirect

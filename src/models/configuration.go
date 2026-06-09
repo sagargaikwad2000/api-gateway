@@ -1,15 +1,29 @@
 package models
 
+// Configuration represents the configuration for the API gateway.
+//
+// Fields:
+//   - ApplicationConfig: application configuration
+//   - LogConfig: log configuration
 type Configuration struct {
 	ApplicationConfig ApplicationConfig `mapstructure:"application" yaml:"application"`
 	LogConfig         LogConfig         `mapstructure:"log" yaml:"log"`
 }
 
+// ApplicationConfig represents the application configuration for the API gateway.
+//
+// Fields:
+//   - Host: host of the application
+//   - Port: port of the application
 type ApplicationConfig struct {
 	Host string `mapstructure:"host" yaml:"host"`
 	Port string `mapstructure:"port" yaml:"port"`
 }
 
+// LogConfig represents the log configuration for the API gateway.
+//
+// Fields:
+//   - Level: level of the log
 type LogConfig struct {
 	Level string `mapstructure:"level" yaml:"level"`
 }
