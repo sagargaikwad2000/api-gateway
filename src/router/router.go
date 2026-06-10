@@ -54,3 +54,7 @@ func NewRouter() *Router {
 func (r *Router) AddRoute(path, method, upstreamURL string) {
 	r.Routes = append(r.Routes, &Route{Path: path, Method: method, UpstreamURL: upstreamURL})
 }
+
+func (r *Router) ForwardRequest() error {
+	panic("implement me")
+}
