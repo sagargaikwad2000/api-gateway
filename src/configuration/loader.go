@@ -8,6 +8,7 @@ import (
 	"github.com/sagargaikwad2000/api-gateway/src/constants"
 	"github.com/sagargaikwad2000/api-gateway/src/models"
 	"github.com/spf13/viper"
+	"go.yaml.in/yaml/v3"
 )
 
 // Load loads the configuration from a YAML file.
@@ -144,4 +145,35 @@ func isConfigNotFound(err error) bool {
 		return true
 	}
 	return os.IsNotExist(err)
+}
+
+// LoadRoutes loads routes from a YAML file.
+//
+// Parameters:
+//   - configPath: path to the YAML file
+//
+// Returns:
+//   - routes: list of routes
+//   - error: error if any
+//
+// Example:
+//
+//	result, err := LoadRoutes("config.yaml")
+//	if err != nil {
+//		log.Fatalf("load routes: %v", err)
+//	}
+//	return routes, nil
+func LoadRoutes(configPath string) (*models.Router, error) {
+
+	var routes models.Router
+	content, err := os.ReadFile(configPath)
+	if err != nil {
+		return nil, err
+	}
+
+	err = yaml.Unmarshal(content, &routes)
+	if err != nil {
+		return nil, err
+	}
+	return &routes, nil
 }

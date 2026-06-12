@@ -10,10 +10,12 @@ import (
 	"github.com/sagargaikwad2000/api-gateway/src/configuration"
 	"github.com/sagargaikwad2000/api-gateway/src/constants"
 	"github.com/sagargaikwad2000/api-gateway/src/models"
+	routerPkg "github.com/sagargaikwad2000/api-gateway/src/router"
 	"github.com/sagargaikwad2000/api-gateway/src/server"
 )
 
 var cfg *models.Configuration
+var routes *models.Router
 
 func init() {
 	var err error
@@ -21,23 +23,20 @@ func init() {
 	if err != nil {
 		log.Fatalf("load configuration: %v", err)
 	}
+
+	routes, err = configuration.LoadRoutes(constants.DefaultRoutesFile)
+	if err != nil {
+		log.Fatalf("load routes: %v", err)
+	}
 }
 
 func main() {
 
-	// routes, err := router.LoadRoutes(constants.DefaultRoutesFile)
-	// if err != nil {
-	// 	log.Fatalf("load routes: %v", err)
-	// }
-
-	// router := router.NewRouter()
-	// for _, route := range routes.Routes {
-	// 	router.AddRoute(route.Path, route.Method, route.UpstreamURL)
-	// }
-
-	// for _, route := range router.Routes {
-	// 	fmt.Println(route.Path, route.Method, route.UpstreamURL)
-	// }
+	// add routes to router
+	router := routerPkg.NewRouter()
+	for _, route := range routes.Routes {
+		router.AddRoute(route.Path, route.Scheme, route.UpstreamURL)
+	}
 
 	// start server
 	server := server.NewServer(":8080")
@@ -49,8 +48,7 @@ func main() {
 	}()
 
 	server.AddRoute("/", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("Hello, World!"))
+		router.ForwardRequest(w, r)
 	})
 
 	// wait for signal to stop

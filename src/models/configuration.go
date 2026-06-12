@@ -27,3 +27,23 @@ type ApplicationConfig struct {
 type LogConfig struct {
 	Level string `mapstructure:"level" yaml:"level"`
 }
+
+// Router represents the router for the API gateway.
+//
+// Fields:
+//   - Routes: list of routes
+type Router struct {
+	Routes []*Route
+}
+
+// Route represents a route for the API gateway.
+//
+// Fields:
+//   - Path: path of the route
+//   - Scheme: scheme of the route
+//   - UpstreamURL: URL of the upstream service
+type Route struct {
+	Path        string `yaml:"path"`
+	Scheme      string `yaml:"scheme"`
+	UpstreamURL string `yaml:"upstreamURL"`
+}

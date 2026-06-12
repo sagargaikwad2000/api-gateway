@@ -1,5 +1,12 @@
 package router
 
+import (
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"strings"
+)
+
 // Router represents the router for the API gateway.
 //
 // Fields:
@@ -12,12 +19,10 @@ type Router struct {
 //
 // Fields:
 //   - Path: path of the route
-//   - Method: method of the route
-//   - UpstreamURL: URL of the upstream service
+//   - Proxy: proxy for the route
 type Route struct {
-	Path        string `yaml:"path"`
-	Method      string `yaml:"method"`
-	UpstreamURL string `yaml:"upstreamURL"`
+	Path  string
+	Proxy *httputil.ReverseProxy
 }
 
 // NewRouter creates a new router.
@@ -38,11 +43,11 @@ func NewRouter() *Router {
 	}
 }
 
-// AddRoute adds a new route to the router.
+// AddRoute adds a new route to the router and creates a new proxy for the route.
 //
 // Parameters:
 //   - path: path of the route
-//   - method: method of the route
+//   - scheme: scheme of the route
 //   - upstreamURL: URL of the upstream service
 //
 // Returns:
@@ -50,11 +55,55 @@ func NewRouter() *Router {
 //
 // Example:
 //
-//	router.AddRoute("/api/v1/users", "GET", "http://localhost:8080")
-func (r *Router) AddRoute(path, method, upstreamURL string) {
-	r.Routes = append(r.Routes, &Route{Path: path, Method: method, UpstreamURL: upstreamURL})
+//	router.AddRoute("/api/v1/users", "http", "localhost:8080")
+func (r *Router) AddRoute(path, scheme, upstreamURL string) {
+	proxy := httputil.NewSingleHostReverseProxy(&url.URL{
+		Scheme: scheme,
+		Host:   upstreamURL,
+	})
+	r.Routes = append(r.Routes, &Route{Path: path, Proxy: proxy})
 }
 
-func (r *Router) ForwardRequest() error {
-	panic("implement me")
+// ForwardRequest forwards the request to the upstream service.
+//
+// Parameters:
+//   - w: http.ResponseWriter
+//   - req: http.Request
+//
+// Returns:
+//   - none
+//
+// Example:
+//
+//	router.ForwardRequest(w, req)
+func (r *Router) ForwardRequest(w http.ResponseWriter, req *http.Request) {
+
+	route := r.Find(req.URL.Path)
+
+	if route == nil {
+		http.NotFound(w, req)
+		return
+	}
+
+	route.Proxy.ServeHTTP(w, req)
+}
+
+// Find finds the route for the given path.
+//
+// Parameters:
+//   - path: path of the request
+//
+// Returns:
+//   - route: route for the given path
+//
+// Example:
+//
+//	router.Find("/api/v1/users")
+func (r *Router) Find(path string) *Route {
+	for i := range r.Routes {
+		if strings.HasPrefix(path, r.Routes[i].Path) {
+			return r.Routes[i]
+		}
+	}
+	return nil
 }

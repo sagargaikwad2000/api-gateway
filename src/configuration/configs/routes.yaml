@@ -1,13 +1,16 @@
 routes:
-  - path: /api/v1/users/*
-    method: GET   # remove this field
-    upstreamURL: http://localhost:8080
-  - path: /api/v1/products/*
-    method: POST
-    upstreamURL: http://localhost:8081
-  - path: /api/v1/orders/*
-    method: PUT
-    upstreamURL: http://localhost:8082
-  - path: /api/v1/payments/*
-    method: DELETE
-    upstreamURL: http://localhost:8083
+  - path: /api/v1/users
+    scheme: http   
+    upstreamURL: localhost:8081
+  - path: /api/v1/products
+    scheme: http
+    upstreamURL: localhost:8082
+  - path: /api/v1/orders
+    scheme: http
+    upstreamURL: localhost:8083
+  - path: /api/v1/payments
+    scheme: http
+    upstreamURL: localhost:8084
+  - path: /
+    scheme: http
+    upstreamURL: 192.168.2.211:8002
