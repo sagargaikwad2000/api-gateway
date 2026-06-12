@@ -16,8 +16,10 @@ type Configuration struct {
 //   - Host: host of the application
 //   - Port: port of the application
 type ApplicationConfig struct {
-	Host string `mapstructure:"host" yaml:"host"`
-	Port string `mapstructure:"port" yaml:"port"`
+	Host         string `mapstructure:"host" yaml:"host"`
+	Port         string `mapstructure:"port" yaml:"port"`
+	ProfilerHost string `mapstructure:"profilerHost" yaml:"profilerHost"`
+	ProfilerPort string `mapstructure:"profilerPort" yaml:"profilerPort"`
 }
 
 // LogConfig represents the log configuration for the API gateway.

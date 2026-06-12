@@ -74,6 +74,12 @@ func loadApplicationConfig(v *viper.Viper) (*models.ApplicationConfig, error) {
 	if err := v.BindEnv(constants.ApplicationPort, constants.EnvApplicationPort); err != nil {
 		return nil, fmt.Errorf(constants.ErrorBindEnv, constants.EnvApplicationPort, err)
 	}
+	if err := v.BindEnv(constants.ApplicationProfilerHost, constants.EnvApplicationProfilerHost); err != nil {
+		return nil, fmt.Errorf(constants.ErrorBindEnv, constants.EnvApplicationProfilerHost, err)
+	}
+	if err := v.BindEnv(constants.ApplicationProfilerPort, constants.EnvApplicationProfilerPort); err != nil {
+		return nil, fmt.Errorf(constants.ErrorBindEnv, constants.EnvApplicationProfilerPort, err)
+	}
 	if err := v.BindEnv(constants.LogLevel, constants.EnvLogLevel); err != nil {
 		return nil, fmt.Errorf(constants.ErrorBindEnv, constants.EnvLogLevel, err)
 	}

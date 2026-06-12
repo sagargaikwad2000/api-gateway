@@ -1,8 +1,10 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
+	_ "net/http/pprof"
 	"os"
 	"os/signal"
 	"syscall"
@@ -39,11 +41,21 @@ func main() {
 	}
 
 	// start server
-	server := server.NewServer(":8080")
+	addr := fmt.Sprintf("%s:%s", cfg.ApplicationConfig.Host, cfg.ApplicationConfig.Port)
+	server := server.NewServer(addr)
 	go func() {
 		err := server.Start()
 		if err != nil {
 			log.Fatalf("start server: %v", err)
+		}
+	}()
+
+	// profiling server
+	go func() {
+		addr := fmt.Sprintf("%s:%s", cfg.ApplicationConfig.ProfilerHost, cfg.ApplicationConfig.ProfilerPort)
+		err := http.ListenAndServe(addr, nil)
+		if err != nil {
+			log.Fatalf("start profiling server: %v", err)
 		}
 	}()
 
